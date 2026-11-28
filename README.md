@@ -50,6 +50,10 @@ Architecture columns: x86_64 / aarch64 / riscv64 / powerpc64 / sparc64 / s390x /
 | BlissOS (Android-x86; 14/15/16 = Android 11/12L/13) | :white_check_mark: | | | | | | |
 | GNU Hurd (Debian; also 32-bit i386) | :white_check_mark: | | | | | | |
 | Plan 9 (9front; telnet + 9P, not SSH) | :white_check_mark: | | | | | | |
+| ReactOS (0.4.15 / 0.4.16; telnet + tar, not SSH) | :white_check_mark: (i386 only) | | | | | | |
+| LiberNT (nt10.0-043-2555; ReactOS fork; telnet + tar, not SSH) | :white_check_mark: | :white_check_mark: | | | | | |
+| RISC OS (5.30; telnet agent + tar, not SSH) | | :white_check_mark: (armv7 only) | | | | | |
+| Redox OS (0.9.0; telnet agent + tar, not SSH) | :white_check_mark: | | | | | | |
 
 ## Installation
 
@@ -95,7 +99,7 @@ Copy the contents of `SKILL.md` into your assistant's system prompt or instructi
 ### Shared Folders
 - Host-to-guest directory sharing
 - Multiple sync backends: rsync, sshfs, nfs (bundled user-space server), sys-nfs, scp (or off)
-- Guest-aware defaults (BlissOS = scp, Plan 9 = 9P, Hurd = no sshfs)
+- Guest-aware defaults (BlissOS = scp, Plan 9 = 9P, Hurd = no sshfs, ReactOS / LiberNT / RISC OS / Redox = tar over telnet)
 
 ### Display & Console
 - Built-in VNC Web UI
