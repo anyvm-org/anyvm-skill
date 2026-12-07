@@ -176,8 +176,8 @@ brew install qemu
 ```bash
 # MSYS2
 pacman.exe -S --noconfirm mingw-w64-ucrt-x86_64-qemu
-# or Chocolatey
-choco install qemu
+# or Chocolatey (pinned: qemu 2026.12.5 stops on an SDL3 error dialog)
+choco install qemu --version=2026.8.11
 ```
 
 **Docker (zero local install):**
