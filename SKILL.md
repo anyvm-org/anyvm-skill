@@ -1,6 +1,6 @@
 ---
 name: anyvm
-version: "1.8.1"
+version: "1.8.2"
 description: "Run, manage, debug, and test/build/run code inside BSD, Illumos, Linux, Android, GNU Hurd, Plan 9, ReactOS, and LiberNT VMs with anyvm + QEMU. Covers FreeBSD, HardenedBSD, HyprBSD, OPNsense, GhostBSD, MidnightBSD, NextBSD, OpenBSD, NetBSD, DragonFlyBSD, Solaris, OmniOS, OpenIndiana, Tribblix, Haiku, Ubuntu, Debian, Rocky Linux, AlmaLinux, openEuler, Alpine, BlissOS, GNU Hurd, Plan 9 (9front), ReactOS, and LiberNT across x86_64, i386, aarch64, riscv64, sparc64, powerpc64, powerpc, s390x, loongarch64, and alpha. Use when the user is writing code that must compile, run, or be tested on one of these operating systems or CPU architectures, needs to reproduce a platform-specific bug, checks cross-platform or cross-architecture portability, or wants to start, SSH into, port-forward, or share folders with such a VM."
 argument-hint: 'anyvm freebsd, anyvm openbsd debug networking, anyvm start ubuntu vm'
 allowed-tools: Bash, Read, Write, Edit, WebSearch, WebFetch
@@ -71,7 +71,7 @@ Architecture columns: x86_64 / i386 / aarch64 / riscv64 / powerpc64 / sparc64 / 
 
 | Guest OS | x86_64 | i386 | aarch64 | riscv64 | ppc64 | sparc64 | s390x | loongarch64 |
 |---|---|---|---|---|---|---|---|---|
-| FreeBSD (10.4–15.1 on x86_64, 12.4–15.1 elsewhere; desktop: -xfce/-gnome/-kde6) | Yes | — | Yes | Yes | Yes | — | — | — |
+| FreeBSD (10.4–15.1 on x86_64, 12.4–15.1 elsewhere, ppc64le 14.5/15.1; desktop: -xfce/-gnome/-kde6) | Yes | — | Yes | Yes | Yes | — | — | — |
 | HardenedBSD (release `15` tracks the rolling 15-STABLE branch) | Yes | — | — | — | — | — | — | — |
 | HyprBSD (release `15.1`; FreeBSD 15.1 + Hyprland desktop, UEFI boot) | Yes | — | — | — | — | — | — | — |
 | OPNsense (26.7; FreeBSD-based firewall appliance) | Yes | — | — | — | — | — | — | — |
@@ -209,6 +209,7 @@ python3 anyvm.py --os freebsd
 # Specify version and architecture
 python3 anyvm.py --os freebsd --release 14.3 --arch aarch64
 python3 anyvm.py --os freebsd --release 14.3 --arch riscv64
+python3 anyvm.py --os freebsd --release 15.1 --arch ppc64le
 
 # OpenBSD (incl. sparc64)
 python3 anyvm.py --os openbsd --release 7.5 --arch aarch64
