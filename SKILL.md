@@ -1,6 +1,6 @@
 ---
 name: anyvm
-version: "1.8.0"
+version: "1.8.1"
 description: "Run, manage, debug, and test/build/run code inside BSD, Illumos, Linux, Android, GNU Hurd, Plan 9, ReactOS, and LiberNT VMs with anyvm + QEMU. Covers FreeBSD, HardenedBSD, HyprBSD, OPNsense, GhostBSD, MidnightBSD, NextBSD, OpenBSD, NetBSD, DragonFlyBSD, Solaris, OmniOS, OpenIndiana, Tribblix, Haiku, Ubuntu, Debian, Rocky Linux, AlmaLinux, openEuler, Alpine, BlissOS, GNU Hurd, Plan 9 (9front), ReactOS, and LiberNT across x86_64, i386, aarch64, riscv64, sparc64, powerpc64, powerpc, s390x, loongarch64, and alpha. Use when the user is writing code that must compile, run, or be tested on one of these operating systems or CPU architectures, needs to reproduce a platform-specific bug, checks cross-platform or cross-architecture portability, or wants to start, SSH into, port-forward, or share folders with such a VM."
 argument-hint: 'anyvm freebsd, anyvm openbsd debug networking, anyvm start ubuntu vm'
 allowed-tools: Bash, Read, Write, Edit, WebSearch, WebFetch
@@ -76,7 +76,7 @@ Architecture columns: x86_64 / i386 / aarch64 / riscv64 / powerpc64 / sparc64 / 
 | HyprBSD (release `15.1`; FreeBSD 15.1 + Hyprland desktop, UEFI boot) | Yes | — | — | — | — | — | — | — |
 | OPNsense (26.7; FreeBSD-based firewall appliance) | Yes | — | — | — | — | — | — | — |
 | OpenBSD (7.3–7.9, desktop: -xfce/-gnome/-kde6/-mate/-lxqt/-lumina/-enlightenment) | Yes | — | Yes | Yes | — | Yes | — | — |
-| NetBSD (11.0/11.1 also run 32-bit `--arch powerpc`, 11.1 `--arch alpha`, see below) | Yes | — | Yes | Yes | — | Yes | — | — |
+| NetBSD (32-bit x86 needs `--arch i386`, 11.0 and 11.1 also run 32-bit `--arch powerpc`, 11.1 `--arch alpha`, see below) | Yes | Yes (10.2, 11.0 and 11.1) | Yes | Yes | — | Yes | — | — |
 | DragonFlyBSD | Yes | — | — | — | — | — | — | — |
 | MidnightBSD | Yes | — | — | — | — | — | — | — |
 | GhostBSD (FreeBSD-based desktop: MATE default, -xfce, -gershwin) | Yes | — | — | — | — | — | — | — |
@@ -122,6 +122,7 @@ Architecture columns: x86_64 / i386 / aarch64 / riscv64 / powerpc64 / sparc64 / 
 - **Redox OS** has **no SSH**: Redox ships no remote-access server at all, so redox-builder bakes in its own telnet agent. That agent cannot be an ordinary program — the 0.9.0 kernel has no process-creation syscall, spawning lives in userspace — so it is a `no_std` binary linked against Redox's own runtime. anyvm drives the guest over that channel, the same transport as `plan9`, `reactos` and `riscos`. It is x86_64 only. Its bootloader always shows a video-mode menu with no timeout; anyvm presses Return over the QEMU monitor until the guest is up, so no interaction is needed. Folder sync is `--sync tar` (its default and only backend), with ordinary Unix guest paths (`-v "$PWD:/work"`). The SSH aliases, `ssh <port>` reconnect, `-- cmd` over ssh, and `--sync rsync/scp/sshfs/nfs` guidance below do **not** apply.
 - **NextBSD** publishes no versioned releases: upstream refreshes a single rolling `continuous` tag, and each builder release freezes one snapshot of it, so `--release` is only ever `continuous`. Folder sync works with `rsync`, `scp`, `nfs` or `tar`, but **not `sshfs`**.
 - **GNU Hurd (Debian)** runs x86_64 or 32-bit `--arch i386`. Folder sync works with `rsync`, `scp`, or `nfs`, but **not `sshfs`** (Hurd has no FUSE).
+- **NetBSD** ships i386 images for 10.2, 11.0 and 11.1 with netbsd-builder v2.3.1. Select them with `--arch i386`. Folder sync supports `rsync`, `scp`, `sshfs`, `nfs` and `tar`, plus `sys-nfs` on Linux hosts.
 - **BlissOS (Android)** supports `scp` sync only; anyvm defaults its `--sync` to `scp`. You get root SSH plus the Android home screen on the VNC Web UI.
 - **OPNsense** is a FreeBSD-based firewall appliance (amd64 only). You get root SSH into a configured appliance; the VNC console shows OPNsense's numbered menu and the web GUI is on guest port 443 (forward it with `-p`). **The root shell is csh** -- Bourne-isms like `2>&1` in a `-- cmd` are syntax errors, wrap in `sh -c '...'`. Folder sync is `rsync`/`scp`/`nfs`/`tar`; **no sshfs** (OPNsense's package repository has no fusefs-sshfs). Durable configuration lives in `/conf/config.xml`, not rc files.
 - **HardenedBSD** builds amd64 only and publishes no numbered releases: `--release 15` follows the rolling 15-STABLE branch (each builder release freezes one upstream `LATEST` build, the same model as NextBSD's `continuous`). Behaves like FreeBSD otherwise; all five sync backends work.
@@ -143,6 +144,8 @@ Hardware acceleration (KVM on Linux, HVF on macOS, WHPX/Hyper-V on Windows) is a
 | macOS Apple Silicon | Yes (TCG) | Yes (HVF) | — | — | — | — | — |
 | Windows x86_64 native | Yes | — | — | — | — | — | — |
 | Windows x86_64 WSL | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+
+i386 guests (ReactOS and the 32-bit NetBSD and GNU Hurd images) follow the `x86_64` column for host support and hardware acceleration. They use `qemu-system-i386`, which ships in the same package as the x86_64 emulator. NetBSD's i386 images use the QEMU `pc` machine. On Windows, anyvm uses `qemu-system-x86_64.exe` because only that binary supports WHPX.
 
 ## Installation
 
@@ -211,7 +214,10 @@ python3 anyvm.py --os freebsd --release 14.3 --arch riscv64
 python3 anyvm.py --os openbsd --release 7.5 --arch aarch64
 python3 anyvm.py --os openbsd --arch sparc64
 
-# NetBSD 11.1 on 32-bit PowerPC (macppc; also 11.0) and alpha (TCG, console only)
+# NetBSD on 32-bit x86
+python3 anyvm.py --os netbsd --release 11.1 --arch i386      # also 10.2, 11.0
+
+# NetBSD 11.0 and 11.1 on 32-bit PowerPC (macppc) and 11.1 on alpha (TCG, console only)
 python3 anyvm.py --os netbsd --release 11.1 --arch powerpc
 python3 anyvm.py --os netbsd --release 11.1 --arch alpha
 
@@ -304,7 +310,7 @@ python3 anyvm.py --os openbsd --arch aarch64 --cpu-type cortex-a72
 ```
 
 If `--release` is omitted, anyvm auto-selects an available release for that OS.
-`--arch` accepts: `x86_64` (default = host), `aarch64`, `riscv64`, `sparc64`, `powerpc64`, `s390x`, `loongarch64` (plus `i386` for GNU Hurd). Only the combinations marked Yes in the table above are built.
+`--arch` accepts: `x86_64` (default = host), `aarch64`, `riscv64`, `sparc64`, `powerpc64`, `s390x`, `loongarch64` (plus `i386` for NetBSD, GNU Hurd and ReactOS). Spell out `--arch i386` for the NetBSD and GNU Hurd 32-bit images. Only the combinations marked Yes in the table above are built.
 
 Resource defaults: `--mem` is 4096 MB when the host has more than 4 GB RAM (else 2048); `--cpu` is the host core count capped at 8 with hardware acceleration, or 2 under TCG. Pass explicit values to override. BlissOS is the one exception: it defaults to 6144 MB, the amount its own builder builds and verifies with, because Android under software rendering needs it.
 

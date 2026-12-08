@@ -32,7 +32,7 @@ Architecture columns: x86_64 / aarch64 / riscv64 / powerpc64 / sparc64 / s390x /
 | HyprBSD (release `15.1`; FreeBSD 15.1 + Hyprland desktop) | :white_check_mark: | | | | | | |
 | OPNsense (26.7; FreeBSD-based firewall appliance) | :white_check_mark: | | | | | | |
 | OpenBSD (7.3–7.9, desktops: xfce/gnome/kde6/mate/lxqt/lumina/enlightenment) | :white_check_mark: | :white_check_mark: | :white_check_mark: | | :white_check_mark: | | |
-| NetBSD (11.0/11.1 also 32-bit powerpc, 11.1 alpha) | :white_check_mark: | :white_check_mark: | :white_check_mark: | | :white_check_mark: | | |
+| NetBSD (also 32-bit i386; 11.0 and 11.1 also 32-bit powerpc, 11.1 alpha) | :white_check_mark: | :white_check_mark: | :white_check_mark: | | :white_check_mark: | | |
 | DragonFlyBSD | :white_check_mark: | | | | | | |
 | MidnightBSD | :white_check_mark: | | | | | | |
 | GhostBSD (desktop: MATE/xfce/gershwin) | :white_check_mark: | | | | | | |
@@ -54,6 +54,10 @@ Architecture columns: x86_64 / aarch64 / riscv64 / powerpc64 / sparc64 / s390x /
 | LiberNT (nt10.0-043-2555; ReactOS fork; telnet + tar, not SSH) | :white_check_mark: | :white_check_mark: | | | | | |
 | RISC OS (5.30; telnet agent + tar, not SSH) | | :white_check_mark: (armv7 only) | | | | | |
 | Redox OS (0.9.0; telnet agent + tar, not SSH) | :white_check_mark: | | | | | | |
+
+NetBSD has i386 images for 10.2, 11.0 and 11.1. Pass `--arch i386` explicitly for NetBSD and GNU Hurd 32-bit images. ReactOS selects i386 automatically.
+
+`python3 anyvm.py --os netbsd --release 11.1 --arch i386`
 
 ## Installation
 
@@ -82,7 +86,7 @@ Copy the contents of `SKILL.md` into your assistant's system prompt or instructi
 ## What the skill covers
 
 ### VM Lifecycle
-- Starting VMs with any supported OS, version, and architecture (x86_64, aarch64, riscv64, powerpc64, sparc64, s390x, loongarch64; NetBSD also 32-bit powerpc and alpha)
+- Starting VMs with any supported OS, version, and architecture (x86_64, i386, aarch64, riscv64, powerpc64, sparc64, s390x, loongarch64; NetBSD also 32-bit powerpc and alpha)
 - Desktop releases (FreeBSD/OpenBSD/GhostBSD graphical variants) and the BlissOS Android desktop
 - Running commands inside VMs via SSH (with auto-generated SSH aliases); Plan 9 uses a telnet console instead
 - Detach/background and console/foreground modes
