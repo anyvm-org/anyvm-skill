@@ -1,7 +1,7 @@
 ---
 name: anyvm
-version: "1.7.0"
-description: "Run, manage, debug, and test/build/run code inside BSD, Illumos, Linux, Android, GNU Hurd, Plan 9, ReactOS, and LiberNT VMs with anyvm + QEMU. Covers FreeBSD, HardenedBSD, HyprBSD, OPNsense, GhostBSD, MidnightBSD, NextBSD, OpenBSD, NetBSD, DragonFlyBSD, Solaris, OmniOS, OpenIndiana, Tribblix, Haiku, Ubuntu, Debian, Rocky Linux, AlmaLinux, openEuler, Alpine, BlissOS, GNU Hurd, Plan 9 (9front), ReactOS, and LiberNT across x86_64, i386, aarch64, riscv64, sparc64, powerpc64, s390x, and loongarch64. Use when the user is writing code that must compile, run, or be tested on one of these operating systems or CPU architectures, needs to reproduce a platform-specific bug, checks cross-platform or cross-architecture portability, or wants to start, SSH into, port-forward, or share folders with such a VM."
+version: "1.8.0"
+description: "Run, manage, debug, and test/build/run code inside BSD, Illumos, Linux, Android, GNU Hurd, Plan 9, ReactOS, and LiberNT VMs with anyvm + QEMU. Covers FreeBSD, HardenedBSD, HyprBSD, OPNsense, GhostBSD, MidnightBSD, NextBSD, OpenBSD, NetBSD, DragonFlyBSD, Solaris, OmniOS, OpenIndiana, Tribblix, Haiku, Ubuntu, Debian, Rocky Linux, AlmaLinux, openEuler, Alpine, BlissOS, GNU Hurd, Plan 9 (9front), ReactOS, and LiberNT across x86_64, i386, aarch64, riscv64, sparc64, powerpc64, powerpc, s390x, loongarch64, and alpha. Use when the user is writing code that must compile, run, or be tested on one of these operating systems or CPU architectures, needs to reproduce a platform-specific bug, checks cross-platform or cross-architecture portability, or wants to start, SSH into, port-forward, or share folders with such a VM."
 argument-hint: 'anyvm freebsd, anyvm openbsd debug networking, anyvm start ubuntu vm'
 allowed-tools: Bash, Read, Write, Edit, WebSearch, WebFetch
 homepage: https://github.com/anyvm-org/anyvm
@@ -35,6 +35,8 @@ metadata:
     - openeuler
     - alpine
     - loongarch64
+    - powerpc
+    - alpha
     - blissos
     - android
     - hurd
@@ -74,7 +76,7 @@ Architecture columns: x86_64 / i386 / aarch64 / riscv64 / powerpc64 / sparc64 / 
 | HyprBSD (release `15.1`; FreeBSD 15.1 + Hyprland desktop, UEFI boot) | Yes | — | — | — | — | — | — | — |
 | OPNsense (26.7; FreeBSD-based firewall appliance) | Yes | — | — | — | — | — | — | — |
 | OpenBSD (7.3–7.9, desktop: -xfce/-gnome/-kde6/-mate/-lxqt/-lumina/-enlightenment) | Yes | — | Yes | Yes | — | Yes | — | — |
-| NetBSD | Yes | — | Yes | Yes | — | Yes | — | — |
+| NetBSD (11.0/11.1 also run 32-bit `--arch powerpc`, 11.1 `--arch alpha`, see below) | Yes | — | Yes | Yes | — | Yes | — | — |
 | DragonFlyBSD | Yes | — | — | — | — | — | — | — |
 | MidnightBSD | Yes | — | — | — | — | — | — | — |
 | GhostBSD (FreeBSD-based desktop: MATE default, -xfce, -gershwin) | Yes | — | — | — | — | — | — | — |
@@ -100,6 +102,14 @@ Architecture columns: x86_64 / i386 / aarch64 / riscv64 / powerpc64 / sparc64 / 
 
 > RISC OS is 32-bit ARM (`armv7`), which is not a column here because it is
 > the only guest that uses it; `--os riscos` resolves to it on its own.
+
+> NetBSD 11.0 and 11.1 also ship 32-bit PowerPC (`--arch powerpc`, NetBSD/macppc
+> on QEMU `mac99`), and 11.1 `--arch alpha` (QEMU `clipper`). Neither is a column:
+> no other guest uses them, and `powerpc` is not `powerpc64`. Both run under
+> TCG only (no `--require-accel`), console only, with 1 CPU; powerpc also
+> gets at most 256 MB. anyvm fetches the OpenBIOS (powerpc) and
+> the kernel (alpha) they boot from from the netbsd-builder release itself.
+> Every `--sync` backend works.
 
 > The `--os` value is one of: `freebsd`, `hardenedbsd`, `hyprbsd`, `opnsense`, `ghostbsd`, `midnightbsd`, `nextbsd`, `openbsd`, `netbsd`, `dragonflybsd`, `solaris`, `omnios`, `openindiana`, `tribblix`, `haiku`, `ubuntu`, `debian`, `rockylinux`, `almalinux`, `openeuler`, `alpine`, `blissos`, `hurd`, `plan9`, `reactos`, `libernt`, `riscos`, `redox`.
 
@@ -200,6 +210,10 @@ python3 anyvm.py --os freebsd --release 14.3 --arch riscv64
 # OpenBSD (incl. sparc64)
 python3 anyvm.py --os openbsd --release 7.5 --arch aarch64
 python3 anyvm.py --os openbsd --arch sparc64
+
+# NetBSD 11.1 on 32-bit PowerPC (macppc; also 11.0) and alpha (TCG, console only)
+python3 anyvm.py --os netbsd --release 11.1 --arch powerpc
+python3 anyvm.py --os netbsd --release 11.1 --arch alpha
 
 # Ubuntu across architectures (powerpc64 / s390x as well)
 python3 anyvm.py --os ubuntu

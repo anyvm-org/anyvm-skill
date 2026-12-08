@@ -32,7 +32,7 @@ Architecture columns: x86_64 / aarch64 / riscv64 / powerpc64 / sparc64 / s390x /
 | HyprBSD (release `15.1`; FreeBSD 15.1 + Hyprland desktop) | :white_check_mark: | | | | | | |
 | OPNsense (26.7; FreeBSD-based firewall appliance) | :white_check_mark: | | | | | | |
 | OpenBSD (7.3–7.9, desktops: xfce/gnome/kde6/mate/lxqt/lumina/enlightenment) | :white_check_mark: | :white_check_mark: | :white_check_mark: | | :white_check_mark: | | |
-| NetBSD | :white_check_mark: | :white_check_mark: | :white_check_mark: | | :white_check_mark: | | |
+| NetBSD (11.0/11.1 also 32-bit powerpc, 11.1 alpha) | :white_check_mark: | :white_check_mark: | :white_check_mark: | | :white_check_mark: | | |
 | DragonFlyBSD | :white_check_mark: | | | | | | |
 | MidnightBSD | :white_check_mark: | | | | | | |
 | GhostBSD (desktop: MATE/xfce/gershwin) | :white_check_mark: | | | | | | |
@@ -82,7 +82,7 @@ Copy the contents of `SKILL.md` into your assistant's system prompt or instructi
 ## What the skill covers
 
 ### VM Lifecycle
-- Starting VMs with any supported OS, version, and architecture (x86_64, aarch64, riscv64, powerpc64, sparc64, s390x, loongarch64)
+- Starting VMs with any supported OS, version, and architecture (x86_64, aarch64, riscv64, powerpc64, sparc64, s390x, loongarch64; NetBSD also 32-bit powerpc and alpha)
 - Desktop releases (FreeBSD/OpenBSD/GhostBSD graphical variants) and the BlissOS Android desktop
 - Running commands inside VMs via SSH (with auto-generated SSH aliases); Plan 9 uses a telnet console instead
 - Detach/background and console/foreground modes
