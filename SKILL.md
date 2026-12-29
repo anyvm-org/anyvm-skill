@@ -1,6 +1,6 @@
 ---
 name: anyvm
-version: "1.8.2"
+version: "1.8.3"
 description: "Run, manage, debug, and test/build/run code inside BSD, Illumos, Linux, Android, GNU Hurd, Plan 9, ReactOS, and LiberNT VMs with anyvm + QEMU. Covers FreeBSD, HardenedBSD, HyprBSD, OPNsense, GhostBSD, MidnightBSD, NextBSD, OpenBSD, NetBSD, DragonFlyBSD, Solaris, OmniOS, OpenIndiana, Tribblix, Haiku, Ubuntu, Debian, Rocky Linux, AlmaLinux, openEuler, Alpine, BlissOS, GNU Hurd, Plan 9 (9front), ReactOS, and LiberNT across x86_64, i386, aarch64, riscv64, sparc64, powerpc64, powerpc, s390x, loongarch64, and alpha. Use when the user is writing code that must compile, run, or be tested on one of these operating systems or CPU architectures, needs to reproduce a platform-specific bug, checks cross-platform or cross-architecture portability, or wants to start, SSH into, port-forward, or share folders with such a VM."
 argument-hint: 'anyvm freebsd, anyvm openbsd debug networking, anyvm start ubuntu vm'
 allowed-tools: Bash, Read, Write, Edit, WebSearch, WebFetch
@@ -149,14 +149,38 @@ i386 guests (ReactOS and the 32-bit NetBSD and GNU Hurd images) follow the `x86_
 
 ## Installation
 
-> **CRITICAL: anyvm is a single Python file. Do NOT use `brew install`, `pip install`, `pipx`, or any package manager. Just `curl` the file.**
+> **Install anyvm with `pip`, `pipx`, Homebrew (macOS) or winget (Windows). Without them, `curl` the single Python file.**
 
 ```bash
-# Check if anyvm.py exists locally
-ls anyvm.py 2>/dev/null || which anyvm 2>/dev/null
+# Check if anyvm is already there
+which anyvm 2>/dev/null || ls anyvm.py 2>/dev/null
 
-# If not found, download the single file — this is the ONLY installation method
-curl -fsSL https://github.com/anyvm-org/anyvm/releases/download/v0.5.5/anyvm.py -o anyvm.py
+# If not found, install it. With Python, from PyPI:
+pip install anyvm.py
+
+# Debian/Ubuntu refuse that ("externally-managed-environment"): use pipx there
+sudo apt-get install -y pipx
+pipx install anyvm.py
+pipx ensurepath   # first time only, then re-open the shell
+
+# macOS, brings qemu and zstd with it
+brew install anyvm-org/tap/anyvm
+
+# Windows, needs no Python and brings QEMU with it
+winget install anyvm-org.anyvm
+```
+
+After any of these the command is `anyvm`: run `anyvm --os freebsd` where the
+examples below say `python3 anyvm.py --os freebsd`.
+
+The QEMU installer that winget starts asks for administrator rights (UAC). In an
+unattended run use `winget install anyvm-org.anyvm --skip-dependencies` and install
+QEMU yourself (below).
+
+Fall-back, the single file:
+
+```bash
+curl -fsSL https://github.com/anyvm-org/anyvm/releases/download/v0.8.0/anyvm.py -o anyvm.py
 chmod +x anyvm.py
 ```
 
@@ -164,9 +188,11 @@ Check <https://github.com/anyvm-org/anyvm/releases> for the current tag before
 copying that URL — the pin here goes stale, and an old copy is not obviously
 old: it runs fine and just lacks whatever was fixed since.
 
-Only QEMU and standard system tools are required as dependencies (no pip packages).
+Only QEMU and standard system tools are required as dependencies (no other pip packages).
 
 ### Install QEMU dependencies
+
+Not needed when anyvm came from the Homebrew tap or from winget with its dependencies.
 
 **Linux (Debian/Ubuntu):**
 ```bash
@@ -311,7 +337,7 @@ python3 anyvm.py --os openbsd --arch aarch64 --cpu-type cortex-a72
 ```
 
 If `--release` is omitted, anyvm auto-selects an available release for that OS.
-`--arch` accepts: `x86_64` (default = host), `aarch64`, `riscv64`, `sparc64`, `powerpc64`, `s390x`, `loongarch64` (plus `i386` for NetBSD, GNU Hurd and ReactOS). Spell out `--arch i386` for the NetBSD and GNU Hurd 32-bit images. Only the combinations marked Yes in the table above are built.
+`--arch` accepts: `x86_64` (default = host), `aarch64`, `riscv64`, `sparc64`, `powerpc64`, `s390x`, `loongarch64` (plus `i386` for NetBSD, GNU Hurd and ReactOS, and `powerpc` and `alpha` for NetBSD). Spell out `--arch i386` for the NetBSD and GNU Hurd 32-bit images. Only the combinations marked Yes in the table above are built.
 
 Resource defaults: `--mem` is 4096 MB when the host has more than 4 GB RAM (else 2048); `--cpu` is the host core count capped at 8 with hardware acceleration, or 2 under TCG. Pass explicit values to override. BlissOS is the one exception: it defaults to 6144 MB, the amount its own builder builds and verifies with, because Android under software rendering needs it.
 
@@ -394,6 +420,9 @@ python3 anyvm.py --os freebsd --public-vnc    # expose only the VNC Web UI on 0.
 
 # Enable IPv6 (disabled by default in QEMU slirp)
 python3 anyvm.py --os freebsd --enable-ipv6
+
+# DNS servers for the guest instead of the host's DNS, given to it over DHCP
+python3 anyvm.py --os freebsd --dns-server 1.1.1.1 --dns-server 8.8.8.8
 
 # Tell the guest which host port its SSH back-channel should use (default 22)
 python3 anyvm.py --os freebsd --host-ssh-port 2200
