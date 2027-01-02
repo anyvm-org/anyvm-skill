@@ -180,7 +180,7 @@ QEMU yourself (below).
 Fall-back, the single file:
 
 ```bash
-curl -fsSL https://github.com/anyvm-org/anyvm/releases/download/v0.8.0/anyvm.py -o anyvm.py
+curl -fsSL https://github.com/anyvm-org/anyvm/releases/download/v0.8.1/anyvm.py -o anyvm.py
 chmod +x anyvm.py
 ```
 
